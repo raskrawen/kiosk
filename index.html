@@ -68,7 +68,6 @@
             align-items: center;
             justify-content: center;
             box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-            transition: transform 0.1s;
             color: white;
             font-variant-emoji: normal;
             font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
@@ -148,6 +147,7 @@
         
         let draggedElement = null;
         let draggedType = null;
+        let touchId = null;
         let offsetX = 0;
         let offsetY = 0;
         const chemicalsInMixing = new Set();
@@ -177,33 +177,45 @@
         function setupDragAndDrop(btn) {
             const type = btn.dataset.chemical;
             btn.addEventListener("mousedown", (e) => startDrag(e, type, btn));
-            btn.addEventListener("touchstart", (e) => startDrag(e, type, btn));
+            btn.addEventListener("touchstart", (e) => startDrag(e, type, btn), { passive: false });
         }
 
         function startDrag(e, type, btn) {
+            if (draggedElement || (e.type === "mousedown" && e.button !== 0)) return;
+
+            const point = e.type === "touchstart" ? e.changedTouches[0] : e;
+            e.preventDefault();
             draggedElement = btn;
             draggedType = type;
+            touchId = e.type === "touchstart" ? point.identifier : null;
 
             const rect = btn.getBoundingClientRect();
-            offsetX = (e.clientX || e.touches[0].clientX) - rect.left;
-            offsetY = (e.clientY || e.touches[0].clientY) - rect.top;
+            offsetX = point.clientX - rect.left;
+            offsetY = point.clientY - rect.top;
+            btn.style.position = "fixed";
+            btn.style.left = rect.left + "px";
+            btn.style.top = rect.top + "px";
+            btn.style.transform = "none";
+            btn.style.zIndex = "1000";
 
             document.addEventListener("mousemove", drag);
-            document.addEventListener("touchmove", drag);
+            document.addEventListener("touchmove", drag, { passive: false });
             document.addEventListener("mouseup", stopDrag);
             document.addEventListener("touchend", stopDrag);
+            document.addEventListener("touchcancel", stopDrag);
         }
 
         function drag(e) {
             if (!draggedElement) return;
 
-            const clientX = e.clientX || e.touches[0].clientX;
-            const clientY = e.clientY || e.touches[0].clientY;
+            const point = touchId === null
+                ? (e.type === "mousemove" ? e : null)
+                : (e.type === "touchmove" ? Array.from(e.changedTouches).find(touch => touch.identifier === touchId) : null);
+            if (!point) return;
 
-            draggedElement.style.position = "fixed";
-            draggedElement.style.left = (clientX - offsetX) + "px";
-            draggedElement.style.top = (clientY - offsetY) + "px";
-            draggedElement.style.zIndex = "1000";
+            e.preventDefault();
+            draggedElement.style.left = (point.clientX - offsetX) + "px";
+            draggedElement.style.top = (point.clientY - offsetY) + "px";
         }
 
         function checkCompletion() {
@@ -214,8 +226,11 @@
             }
         }
 
-        function stopDrag() {
+        function stopDrag(e) {
             if (!draggedElement) return;
+            if (touchId === null ? e.type !== "mouseup" :
+                (e.type !== "touchend" && e.type !== "touchcancel") ||
+                !Array.from(e.changedTouches).some(touch => touch.identifier === touchId)) return;
 
             const mixRect = mixingArea.getBoundingClientRect();
             const dragRect = draggedElement.getBoundingClientRect();
@@ -229,7 +244,7 @@
             const distance = Math.sqrt(Math.pow(dragCenterX - mixCenterX, 2) + Math.pow(dragCenterY - mixCenterY, 2));
             const radius = mixRect.width / 2 - 30;
 
-            if (distance < radius) {
+            if (e.type !== "touchcancel" && distance < radius) {
                 if (!chemicalsInMixing.has(draggedType)) {
                     chemicalsInMixing.add(draggedType);
                     draggedElement.disabled = true;
@@ -254,8 +269,10 @@
             document.removeEventListener("touchmove", drag);
             document.removeEventListener("mouseup", stopDrag);
             document.removeEventListener("touchend", stopDrag);
+            document.removeEventListener("touchcancel", stopDrag);
             draggedElement = null;
             draggedType = null;
+            touchId = null;
         }
 
         positionChemicals();
