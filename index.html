@@ -1,3 +1,265 @@
 
-Hello world <br>
-<a href="https://raskrawen.github.io/kiosk/subside.html">Click here</a> to visit our website.
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Kemikalie Mixer 🧪</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        body {
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a237e 0%, #004d73 100%);
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .game-area {
+            display: flex;
+            gap: 60px;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .chemicals-panel {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .chemicals-panel button {
+            pointer-events: auto;
+        }
+
+        .chemical-bottle {
+            width: 100px;
+            height: 100px;
+            border: none;
+            border-radius: 15px;
+            font-size: 55px;
+            font-weight: bold;
+            cursor: grab;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            transition: transform 0.1s;
+            color: white;
+            font-variant-emoji: normal;
+            font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+        }
+
+        .chemical-bottle:active {
+            cursor: grabbing;
+            transform: scale(1.08);
+        }
+
+        .btn-1 { background: linear-gradient(135deg, #00bcd4 0%, #0096d6 100%); }
+        .btn-2 { background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%); }
+        .btn-3 { background: linear-gradient(135deg, #ffd93d 0%, #ffb700 100%); }
+        .btn-4 { background: linear-gradient(135deg, #6bcf7f 0%, #2d9c5c 100%); }
+        .btn-5 { background: linear-gradient(135deg, #9c27b0 0%, #6a1b9a 100%); }
+        .btn-6 { background: linear-gradient(135deg, #ff6f00 0%, #d84315 100%); }
+        .btn-7 { background: linear-gradient(135deg, #ff1744 0%, #d32f2f 100%); }
+        .btn-8 { background: linear-gradient(135deg, #00e676 0%, #00c853 100%); }
+        .btn-9 { background: linear-gradient(135deg, #ff9100 0%, #ff6d00 100%); }
+        .btn-10 { background: linear-gradient(135deg, #651fff 0%, #5e35b1 100%); }
+
+        .mixing-area {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(100, 200, 255, 0.3) 0%, rgba(50, 100, 200, 0.2) 100%);
+            border: 3px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            z-index: 50;
+        }
+
+        @media (max-width: 1024px) {
+            .game-area {
+                flex-direction: column;
+                gap: 40px;
+            }
+            .mixing-area {
+                width: 250px;
+                height: 250px;
+            }
+            .chemicals-panel {
+                grid-template-columns: repeat(2, 80px);
+                gap: 15px;
+            }
+            .chemical-bottle {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-area">
+        <div class="mixing-area" id="mixingArea"></div>
+        <div class="chemicals-panel" id="chemicalsPanel">
+            <button class="chemical-bottle btn-1" data-chemical="1">💧</button>
+            <button class="chemical-bottle btn-2" data-chemical="2">🔴</button>
+            <button class="chemical-bottle btn-3" data-chemical="3">⭐</button>
+            <button class="chemical-bottle btn-4" data-chemical="4">🟢</button>
+            <button class="chemical-bottle btn-5" data-chemical="5">⚫</button>
+            <button class="chemical-bottle btn-6" data-chemical="6">🟠</button>
+            <button class="chemical-bottle btn-7" data-chemical="7">🔥</button>
+            <button class="chemical-bottle btn-8" data-chemical="8">💚</button>
+            <button class="chemical-bottle btn-9" data-chemical="9">☀️</button>
+            <button class="chemical-bottle btn-10" data-chemical="10">✨</button>
+        </div>
+    </div>
+
+    <script>
+        const mixingArea = document.getElementById("mixingArea");
+        const chemicalsPanel = document.getElementById("chemicalsPanel");
+        
+        let draggedElement = null;
+        let draggedType = null;
+        let offsetX = 0;
+        let offsetY = 0;
+        const chemicalsInMixing = new Set();
+        const totalChemicals = 10;
+        const chemicalPositions = {};
+
+        function getCirclePosition(index, total) {
+            const angle = (index / total) * Math.PI * 2 - Math.PI / 2;
+            const radius = 220;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+            return { x, y };
+        }
+
+        function positionChemicals() {
+            const buttons = document.querySelectorAll(".chemical-bottle");
+            buttons.forEach((btn, index) => {
+                const pos = getCirclePosition(index, totalChemicals);
+                btn.style.position = "absolute";
+                btn.style.left = "50%";
+                btn.style.top = "50%";
+                btn.style.transform = `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px))`;
+                btn.style.zIndex = "10";
+            });
+        }
+
+        function setupDragAndDrop(btn) {
+            const type = btn.dataset.chemical;
+            btn.addEventListener("mousedown", (e) => startDrag(e, type, btn));
+            btn.addEventListener("touchstart", (e) => startDrag(e, type, btn));
+        }
+
+        function startDrag(e, type, btn) {
+            draggedElement = btn;
+            draggedType = type;
+
+            const rect = btn.getBoundingClientRect();
+            offsetX = (e.clientX || e.touches[0].clientX) - rect.left;
+            offsetY = (e.clientY || e.touches[0].clientY) - rect.top;
+
+            document.addEventListener("mousemove", drag);
+            document.addEventListener("touchmove", drag);
+            document.addEventListener("mouseup", stopDrag);
+            document.addEventListener("touchend", stopDrag);
+        }
+
+        function drag(e) {
+            if (!draggedElement) return;
+
+            const clientX = e.clientX || e.touches[0].clientX;
+            const clientY = e.clientY || e.touches[0].clientY;
+
+            draggedElement.style.position = "fixed";
+            draggedElement.style.left = (clientX - offsetX) + "px";
+            draggedElement.style.top = (clientY - offsetY) + "px";
+            draggedElement.style.zIndex = "1000";
+        }
+
+        function checkCompletion() {
+            if (chemicalsInMixing.size === totalChemicals) {
+                setTimeout(() => {
+                    window.location.href = "subside.html";
+                }, 500);
+            }
+        }
+
+        function stopDrag() {
+            if (!draggedElement) return;
+
+            const mixRect = mixingArea.getBoundingClientRect();
+            const dragRect = draggedElement.getBoundingClientRect();
+
+            const dragCenterX = dragRect.left + dragRect.width / 2;
+            const dragCenterY = dragRect.top + dragRect.height / 2;
+
+            const mixCenterX = mixRect.left + mixRect.width / 2;
+            const mixCenterY = mixRect.top + mixRect.height / 2;
+
+            const distance = Math.sqrt(Math.pow(dragCenterX - mixCenterX, 2) + Math.pow(dragCenterY - mixCenterY, 2));
+            const radius = mixRect.width / 2 - 30;
+
+            if (distance < radius) {
+                if (!chemicalsInMixing.has(draggedType)) {
+                    chemicalsInMixing.add(draggedType);
+                    draggedElement.disabled = true;
+                    draggedElement.style.opacity = "0.6";
+
+                    if (navigator.vibrate) {
+                        navigator.vibrate(50);
+                    }
+
+                    checkCompletion();
+                }
+            } else {
+                const pos = getCirclePosition(parseInt(draggedType) - 1, totalChemicals);
+                draggedElement.style.position = "absolute";
+                draggedElement.style.left = "50%";
+                draggedElement.style.top = "50%";
+                draggedElement.style.transform = `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px))`;
+                draggedElement.style.zIndex = "10";
+            }
+
+            document.removeEventListener("mousemove", drag);
+            document.removeEventListener("touchmove", drag);
+            document.removeEventListener("mouseup", stopDrag);
+            document.removeEventListener("touchend", stopDrag);
+            draggedElement = null;
+            draggedType = null;
+        }
+
+        positionChemicals();
+        document.querySelectorAll(".chemical-bottle").forEach(btn => setupDragAndDrop(btn));
+    </script>
+</body>
+</html>
