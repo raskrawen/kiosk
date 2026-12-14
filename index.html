@@ -1,29 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="da">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Medicinrådet - login</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#f3f6f7">
+    <title>Medicinrådet</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
 </head>
-<body data-page="login">
-    <main class="card login-card">
-        <p class="eyebrow">ET DILEMMASPIL</p>
-        <h1>Medicinrådet</h1>
-        <p class="intro">Et valg. Flere perspektiver. Én fælles beslutning.</p>
-        <div class="divider"></div>
-        <h2>Velkommen</h2>
-        <p>Indtast den kode, I har fået udleveret, for at starte jeres gruppes dilemma.</p>
-        <form id="login-form">
-            <label for="code">Gruppens kode</label>
-            <input id="code" name="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" required>
-            <button type="submit" id="login-button">Start dilemmaet <span aria-hidden="true">→</span></button>
-        </form>
-        <button type="button" class="demo-reset" id="demo-reset" style="display: none">Nulstil den indtastede testgruppe</button>
-        <p class="note" id="demo-message" role="status"></p>
-        <p class="error" id="error" role="alert"></p>
-    </main>
-    <script src="config.js"></script>
-    <script src="app.js"></script>
+<body>
+    <main id="app" class="app" aria-live="polite"></main>
 </body>
 </html>

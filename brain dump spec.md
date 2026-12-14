@@ -118,11 +118,34 @@ Efter de følgende tre måneder skal gruppen igen kunne ændre sin beslutning:
 
 ## 6. Indhold og tal
 
-Brug realistiske eller let overdrevne estimater for forsøgs- og konsekvenstal. Lægemidlet og tallene må gerne være fiktive, men alle oplysninger skal hænge sammen. Udarbejd forslag til patientantal, pris, behandlingsudgifter, besparelser, dødsfald, bivirkninger og sammenligningseksempler, og gør det tydeligt i opgaven, hvis scenariet er fiktivt.
+Prototypen bruger et tydeligt markeret, fiktivt undervisningsscenarie om ALS og enzymet **Neurozym**. Tallene er realistiske eller let overdrevne estimater og må ikke forstås som virkelige forsøgsresultater eller sundhedsøkonomiske priser.
+
+| Oplysning | Prototype-estimat |
+| --- | --- |
+| Patientgruppe i Danmark | 600 patienter |
+| Årlig pris pr. patient ved første beslutning | 1.200.000 kr. |
+| Årlig pris efter prisstigning på 25 % | 1.500.000 kr. |
+| Første museforsøg | 40 mus pr. gruppe; bevaret bevægelsesfunktion 48 % (kontrol, interval 39–57 %) mod 68 % (Neurozym, interval 58–78 %) |
+| Første patientforsøg | 28 patienter uden kontrolgruppe; gennemsnitlig funktionsscore 31,2 før og 29,8 efter 12 uger |
+| Større patientforsøg | 360 patienter, fordelt ligeligt; klinisk relevant langsommere funktionsfald hos 38 % med Neurozym mod 22 % med placebo |
+| Alvorlige bivirkninger i patientforsøget | 8 % med Neurozym mod 2 % med placebo |
+| Sikkerhedsgruppe med raske | 2 af 80 fik alvorlige, forbigående leverreaktioner |
+| Første periode efter godkendelse | 600 patienter behandlet; 180 mio. kr. i udgifter og 9 dødsfald |
+| Første periode efter afvisning | 180 mio. kr. sparet og 16 dødsfald af ALS |
+| Senere periode efter godkendelse | 225 mio. kr. i udgifter; 4 dødsfald af bivirkninger og 9 af ALS |
+| Senere periode efter afvisning | 225 mio. kr. sparet og 20 dødsfald af ALS |
+
+Til at sætte 225 mio. kr. i perspektiv bruges tre illustrative budgetækvivalenter:
+
+- 9.000 operationer for grå stær à cirka 25.000 kr.
+- 1.500 hofte- eller knæoperationer à cirka 150.000 kr.
+- 375 sygeplejerske-årsværk à cirka 600.000 kr.
+
+Beløbene er fiktive overslag, ikke faktiske regnskabstal. Prisberegningerne for lægemidlet tager udgangspunkt i henholdsvis 600 patienter i tre måneder: 1.200.000 kr. om året svarer til 180 mio. kr., og 1.500.000 kr. om året svarer til 225 mio. kr.
 
 ## 7. Uafklarede spørgsmål
 
-- Hvilke konkrete tal skal bruges for forsøgsresultater, patienter, pris, udgifter, besparelser, dødsfald og bivirkninger?
+Der er ingen kendte blokkerende spørgsmål for den første prototype. Udvidelsen til de ti trecifrede koder er senere arbejde; de fire første koder er `1`, `2`, `3` og `4`.
 
 ## 8. Ikke med i denne specifikation endnu
 

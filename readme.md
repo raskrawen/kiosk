@@ -1,45 +1,44 @@
-# Medicinrådet
+# Medicinrådet — prototype
 
-Et browserbaseret dilemmaspil til grupper på Windows og macOS. Applikationen består af en webside og en Node.js-server, som leverer siden og holder styr på gruppernes valg. Hele applikationen hostes på Heroku.
+En dansk, browserbaseret gruppeøvelse om vurdering af et nyt lægemiddel. Klienten er bygget med HTML, CSS og JavaScript; Node.js-serveren leverer siderne og styrer gruppens fremdrift.
 
-## Spillet
+Det viste lægemiddel og alle forsøgs- og konsekvenstal er fiktive undervisningsestimater. De er ikke medicinsk rådgivning eller faktiske behandlingsresultater.
 
-Åbn applikationens Heroku-adresse i en almindelig, opdateret desktopbrowser. Log ind med en gruppekode: `1`, `2`, `3` eller `4`. Det er midlertidige pladsholderkoder, ikke sikker adgangskontrol.
+Den samlede kravspecifikation findes i [brain dump spec.md](./brain%20dump%20spec.md).
 
-Gruppen diskuterer dilemmaet og vælger et af fire trin. Når gruppen trykker på **Se resultatet**, låses valget for hele gruppen, og konsekvensen vises. Enheder, der bruger samme kode, deler valget; forskellige koder har hver deres forløb.
+## Krav
 
-## Konfiguration til serverdrift
-
-For lokal test af serverdrift eller udgivelse til Heroku skal `config.js` indeholde:
-
-```js
-window.MEDICINRAADET_DEMO = false;
-window.MEDICINRAADET_API_BASE = "";
-```
-
-En tom API-adresse betyder, at browseren bruger samme server til både sider og API. Sørg for at gemme ændringen i den version, der udgives.
-
-Hvis `MEDICINRAADET_DEMO` sættes til `true`, gemmes data i stedet kun i den enkelte browser.
-
-Efter ændringen af browserens lagringsnøgler kan tidligere testdata og aktive browser-sessioner ikke længere bruges. Log ind igen.
+- Node.js 22.x.
+- En moderne browser.
 
 ## Start lokalt
 
-Installér Node.js 22, og kør:
+Fra projektmappen:
 
-```text
+```powershell
 npm start
 ```
 
-Åbn `http://localhost:3000` i browseren. Kør `npm test` for at teste serverens API.
+Serveren viser den adresse og port, den lytter på, for eksempel `http://localhost:3000`. Åbn adressen i browseren. De første gruppekoder er `1`, `2`, `3` og `4`.
 
-## Udgiv på Heroku
+Hver godkendt kodeindtastning starter gruppens forløb forfra. En genindlæsning sender browseren til forsiden. Fremdrift opbevares kun i serverens hukommelse og forsvinder, når serveren genstartes.
 
-1. Konfigurer `config.js` til serverdrift som beskrevet ovenfor, og commit ændringen.
-2. Opret en Heroku-app, og forbind projektet til appen med Heroku CLI.
-3. Udgiv projektet til Heroku, f.eks. med `git push heroku HEAD:main`.
-4. Åbn appens Heroku-adresse i browseren, og test login og spil med en af koderne.
+Kør testene med:
 
-Serveren bruger automatisk Herokus `PORT`. Hvis `GROUP_CODES` ikke er sat, er koderne `1`, `2`, `3` og `4`. `GROUP_CODES` kan sættes til en kommasepareret liste af unikke, ikke-tomme koder. `FRONTEND_ORIGIN` er ikke nødvendig, når Heroku leverer både siden og API'et.
+```powershell
+npm test
+```
 
-Gruppers fremskridt gemmes kun i serverens hukommelse og går tabt, når serveren genstarter. Flere serverinstanser deler ikke data; brug én instans, hvis grupper skal dele valg på tværs af enheder.
+## Udgivelse på Heroku via GitHub
+
+1. Forbind GitHub-repositoriet til en Heroku-app i Herokus Deployment-indstillinger.
+2. Deploy den ønskede branch fra GitHub.
+3. Åbn appens Heroku-adresse og gennemfør en test med en gruppekode.
+
+Heroku leverer porten via `PORT`; serveren bruger den automatisk. Gruppens tilstand ligger kun i hukommelsen, så brug én serverinstans, og vær opmærksom på, at en genstart nulstiller alle aktive forløb.
+
+## Sikkerhed og begrænsninger
+
+- Koderne `1`–`4` er testkoder, ikke sikker adgangskontrol.
+- `.gitignore` udelukker `node_modules`, lokale miljøfiler og almindelige lokale hemmelighedsfiler. Læg aldrig hemmeligheder i kildekoden eller Git.
+- Prototypeforløbet er låst fremad; genindlæsning går tilbage til forsiden, og genindlogning nulstiller den valgte gruppes forløb.
