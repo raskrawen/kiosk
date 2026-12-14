@@ -5,7 +5,7 @@
 - Systemet skal være en statisk hjemmeside med en server bagved.
 - Elever skal bruge klienten til at løse en opgave, hvor de diskuterer forskellige dilemmaer i forbindelse med medicin.
 - Eleverne skal præsenteres for forskellige oplysninger.
-- Datastrukturen skal være en rettet graf. Brugerne skal kunne navigere fremad, men ikke tilbage, heller ikke via browserens tilbageknap, genindlæsning eller direkte URL-adresser.
+- Navigationsforløbet kan modelleres som en rettet graf. I prototypen implementeres det som en endelig tilstandsmaskine med én aktuel fase ad gangen og overgange styret af gruppens valg; grafen behøver ikke ligge som en særskilt datastruktur. Brugerne skal kunne navigere fremad, men ikke tilbage, heller ikke via browserens tilbageknap, genindlæsning eller direkte URL-adresser.
 - Der skal være plads til højst 30 brugere ad gangen.
 - Hver gruppe sidder sammen ved én computer og bruger én kode og ét login.
 - I første version bruges kun de fire pladsholderkoder `1`, `2`, `3` og `4`; der skal ikke være trecifrede koder fra starten. På sigt skal der være 10 trecifrede koder.
@@ -40,6 +40,7 @@
   - **Forsøg med mennesker:** Resultaterne skal vise mere begrænsede effekter. Forsøget udføres på en lille gruppe patienter og har ingen kontrolgruppe.
 - Brugeren skal diskutere resultaterne af de to forsøg og tage stilling til, om det nye lægemiddel skal gives til danske patienter.
 - Oplys også lægemidlets forholdsvis høje pris og hvor mange patienter der lider af den pågældende sygdom eller tilstand.
+- Før gruppen vælger, vises et tydeligt markeret estimat for de første 3 måneder ved både godkendelse og afvisning. Estimatet skal vise forventet udgift eller besparelse samt forventede dødsfald.
 
 ## Beslutning om godkendelse
 
@@ -59,6 +60,7 @@
 - Hvis lægemidlet ikke bliver godkendt, vises:
   - Hvor meget der er blevet sparet, og som kan bruges til andre patienter.
   - Hvor mange patienter der er døde af sygdommen.
+- Udfaldet i scenariet skal overstige estimatet fra før beslutningen: både udgiften ved godkendelse og dødstallet skal være højere; ved afvisning skal besparelsen og dødstallet være højere end estimeret.
 - Oplysningen om dødsfald skal være neutral. Der skal ikke stå, at patienterne døde, fordi de ikke fik lægemidlet.
 - Efter resultatet skal brugeren præsenteres for en eller to navigationsmuligheder, der spørger, om gruppen er sikker på sin beslutning. Derefter skal gruppen kunne vælge igen, om lægemidlet skal godkendes eller ikke godkendes.
 
@@ -92,6 +94,35 @@
   - Øge livskvaliteten en smule.
   - Udsætte alvorlige symptomer med cirka 3 måneder.
 - Brug realistiske eller let overdrevne estimater for forsøgs- og konsekvenstal. Tallene og lægemidlet må gerne være fiktive, men oplysningerne skal hænge sammen.
+
+### Foreløbige estimater til prototypen
+
+Brug et tydeligt markeret, fiktivt undervisningsscenarie om ALS og enzymet **Neurozym**. Tallene er estimater og må ikke forstås som virkelige forsøgsresultater eller sundhedsøkonomiske priser.
+
+| Oplysning | Estimat |
+| --- | --- |
+| Patientgruppe i Danmark | 600 patienter |
+| Årlig pris pr. patient ved første beslutning | 1.200.000 kr. |
+| Årlig pris efter prisstigning på 25 % | 1.500.000 kr. |
+| Estimat før første beslutning, hvis godkendt | Cirka 500 af 600 patienter forventes behandlet; 150 mio. kr. i udgifter og 6 dødsfald over 3 måneder |
+| Estimat før første beslutning, hvis afvist | 150 mio. kr. sparet og 12 dødsfald af ALS over 3 måneder |
+| Første museforsøg | 40 mus pr. gruppe; bevaret bevægelsesfunktion 48 % (kontrol, interval 39–57 %) mod 68 % (Neurozym, interval 58–78 %) |
+| Første patientforsøg | 28 patienter uden kontrolgruppe; gennemsnitlig funktionsscore 31,2 før og 29,8 efter 12 uger |
+| Større patientforsøg | 360 patienter, fordelt ligeligt; klinisk relevant langsommere funktionsfald hos 38 % med Neurozym mod 22 % med placebo |
+| Alvorlige bivirkninger i patientforsøget | 8 % med Neurozym mod 2 % med placebo |
+| Sikkerhedsgruppe med raske | 2 af 80 fik alvorlige, forbigående leverreaktioner |
+| Første periode efter godkendelse | 600 patienter behandlet; 180 mio. kr. i udgifter og 9 dødsfald |
+| Første periode efter afvisning | 180 mio. kr. sparet og 16 dødsfald af ALS |
+| Senere periode efter godkendelse | 225 mio. kr. i udgifter; 4 dødsfald af bivirkninger og 9 af ALS |
+| Senere periode efter afvisning | 225 mio. kr. sparet og 20 dødsfald af ALS |
+
+Til at sætte 225 mio. kr. i perspektiv kan beløbet sammenlignes med:
+
+- 9.000 operationer for grå stær à cirka 25.000 kr.
+- 1.500 hofte- eller knæoperationer à cirka 150.000 kr.
+- 375 sygeplejerske-årsværk à cirka 600.000 kr.
+
+Budgeteksemplerne er illustrative overslag, ikke faktiske regnskabstal. Første estimat for godkendelse bygger på, at cirka 500 patienter starter behandling; i udfaldet behandles alle 600, og udgiften bliver derfor 180 mio. kr. mod de estimerede 150 mio. kr. Dødstallene i udfaldene (9 ved godkendelse og 16 ved afvisning) er også højere end estimaterne (henholdsvis 6 og 12). Prisberegningerne for lægemidlet tager udgangspunkt i 600 patienter i tre måneder: 1.200.000 kr. om året svarer til 180 mio. kr., og 1.500.000 kr. om året svarer til 225 mio. kr. Tallene er fiktive undervisningsestimater, ikke faktiske resultater.
 
 ## Udvikling, lokal test og deployment
 

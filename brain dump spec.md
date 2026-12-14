@@ -24,6 +24,7 @@ Systemet er en læringsøvelse for elever, der i grupper skal diskutere dilemmae
 - Brugeren må kun kunne navigere fremad og ikke tilbage. Dette gælder også browserens Tilbage-knap, genindlæsning og direkte URL-adresser.
 - Ved genindlæsning skal brugeren sendes til forsiden; tidligere fremdrift skal ikke gendannes.
 - Et valg låses, når gruppen trykker på knappen for at fortsætte til næste knude i grafen.
+- Forløbet modelleres som en rettet graf, men prototypen implementerer navigationen som en endelig tilstandsmaskine med én aktuel fase ad gangen. Overgangene udføres med betinget logik; der kræves ikke en særskilt grafdatastruktur.
 - Serveren skal holde gruppernes forløb adskilt.
 - Gruppens fremdrift skal ikke gemmes permanent eller overleve en genstart af serveren.
 
@@ -65,6 +66,7 @@ Præsenter derefter lægemidlet og den tilgængelige evidens:
   - **Museforsøg:** En rimelig overbevisende effekt sammenlignet med en kontrolgruppe, men stadig med en vis usikkerhed.
   - **Menneskeforsøg:** Mere begrænsede effekter fra en lille gruppe patienter. Forsøget har ingen kontrolgruppe.
 - Oplys lægemidlets meget høje pris og hvor mange patienter der har sygdommen eller tilstanden. Hvis lægemidlet anbefales til patientgruppen, skal mange patienter kunne få det ordineret, så den samlede udgift bliver høj.
+  - Før gruppen beslutter sig, vises et tydeligt markeret estimat for de første tre måneder ved både godkendelse og afvisning. Estimatet skal vise den forventede udgift eller besparelse og det forventede antal dødsfald.
 
 Gruppen skal diskutere resultaterne og beslutte, om lægemidlet skal godkendes eller ikke godkendes.
 
@@ -83,6 +85,7 @@ Vis konsekvenserne efter, at der er gået tre måneder siden gruppens valg:
 
 - **Hvis lægemidlet godkendes:** Vis hvor mange patienter der har fået lægemidlet, de samlede behandlingsudgifter og hvor mange patienter der er døde.
 - **Hvis lægemidlet ikke godkendes:** Vis hvor meget der er sparet, at besparelsen kan bruges til andre patienter, og hvor mange patienter der er døde af sygdommen.
+- Udfaldet i det fiktive scenarie skal overstige estimatet fra før beslutningen: ved godkendelse skal både udgiften og dødstallet være højere; ved afvisning skal både besparelsen og dødstallet være højere.
 - Oplysninger om dødsfald skal formuleres neutralt. Der må ikke stå, at patienter døde, fordi de ikke fik lægemidlet.
 
 Efter visningen af konsekvenserne skal gruppen kunne fastholde eller ændre sin beslutning, inden den fortsætter til de næste oplysninger. Beslutningen låses, når gruppen trykker for at fortsætte.
@@ -125,6 +128,8 @@ Prototypen bruger et tydeligt markeret, fiktivt undervisningsscenarie om ALS og 
 | Patientgruppe i Danmark | 600 patienter |
 | Årlig pris pr. patient ved første beslutning | 1.200.000 kr. |
 | Årlig pris efter prisstigning på 25 % | 1.500.000 kr. |
+| Estimat før første beslutning, hvis godkendt | Cirka 500 af 600 patienter forventes behandlet; 150 mio. kr. i udgifter og 6 dødsfald over tre måneder |
+| Estimat før første beslutning, hvis afvist | 150 mio. kr. sparet og 12 dødsfald af ALS over tre måneder |
 | Første museforsøg | 40 mus pr. gruppe; bevaret bevægelsesfunktion 48 % (kontrol, interval 39–57 %) mod 68 % (Neurozym, interval 58–78 %) |
 | Første patientforsøg | 28 patienter uden kontrolgruppe; gennemsnitlig funktionsscore 31,2 før og 29,8 efter 12 uger |
 | Større patientforsøg | 360 patienter, fordelt ligeligt; klinisk relevant langsommere funktionsfald hos 38 % med Neurozym mod 22 % med placebo |
@@ -141,7 +146,7 @@ Til at sætte 225 mio. kr. i perspektiv bruges tre illustrative budgetækvivalen
 - 1.500 hofte- eller knæoperationer à cirka 150.000 kr.
 - 375 sygeplejerske-årsværk à cirka 600.000 kr.
 
-Beløbene er fiktive overslag, ikke faktiske regnskabstal. Prisberegningerne for lægemidlet tager udgangspunkt i henholdsvis 600 patienter i tre måneder: 1.200.000 kr. om året svarer til 180 mio. kr., og 1.500.000 kr. om året svarer til 225 mio. kr.
+Beløbene er fiktive overslag, ikke faktiske regnskabstal. Første estimat for godkendelse bygger på, at cirka 500 patienter starter behandling; i udfaldet behandles alle 600, og udgiften bliver derfor 180 mio. kr. mod de estimerede 150 mio. kr. Dødstallene i udfaldene (9 ved godkendelse og 16 ved afvisning) er også højere end estimaterne (henholdsvis 6 og 12). Prisberegningerne for lægemidlet tager udgangspunkt i 600 patienter i tre måneder: 1.200.000 kr. om året svarer til 180 mio. kr., og 1.500.000 kr. om året svarer til 225 mio. kr.
 
 ## 7. Uafklarede spørgsmål
 

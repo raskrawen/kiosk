@@ -15,6 +15,13 @@
         secondAnnualPrice: 1500000,
         firstPeriodCost: 180000000,
         secondPeriodCost: 225000000,
+        firstForecast: {
+            expectedTreatedPatients: 500,
+            approvedCost: 150000000,
+            approvedDeaths: 6,
+            rejectedSavings: 150000000,
+            rejectedDeaths: 12
+        },
         mouseStudy: {
             sample: 40,
             control: 48,
@@ -253,6 +260,17 @@
                     '<p class="chart-note">Gennemsnitlig funktionsscore på en skala fra 0 til 48. Uden kontrolgruppe kan ændringen ikke sikkert tilskrives lægemidlet.</p>' +
                 '</section>' +
             '</div>' +
+            '<section class="estimate-panel" aria-label="Estimat før beslutningen">' +
+                '<div><p class="card-kicker">ESTIMAT FØR BESLUTNINGEN</p>' +
+                    '<p>For de første tre måneder</p></div>' +
+                '<div class="estimate-item"><strong>Godkend</strong><span>Ca. ' +
+                    formatCurrency(scenario.firstForecast.approvedCost) + ' i udgift og ' +
+                    scenario.firstForecast.approvedDeaths + ' dødsfald (' +
+                    scenario.firstForecast.expectedTreatedPatients + ' forventes behandlet)</span></div>' +
+                '<div class="estimate-item"><strong>Afvis</strong><span>Ca. ' +
+                    formatCurrency(scenario.firstForecast.rejectedSavings) + ' sparet og ' +
+                    scenario.firstForecast.rejectedDeaths + ' dødsfald af ALS</span></div>' +
+            '</section>' +
             decisionPanel("Skal lægemidlet godkendes til patientgruppen?", "firstDecision");
     }
 
@@ -260,15 +278,20 @@
         var approved = state.currentDecision === "approve";
         var body = approved
             ? '<div class="outcome-metrics">' +
-                '<div class="metric-card"><span>Patienter behandlet</span><strong>' + scenario.eligiblePatients + '</strong></div>' +
-                '<div class="metric-card"><span>Samlede udgifter, 3 måneder</span><strong>' + formatCurrency(scenario.firstPeriodCost) + '</strong></div>' +
-                '<div class="metric-card"><span>Dødsfald i perioden</span><strong>' + scenario.firstOutcome.approvedDeaths + '</strong></div>' +
-              '</div><p class="outcome-note">Estimater for det fiktive scenarie. Dødsfald vises neutralt og tilskrives ikke automatisk lægemidlet.</p>'
+                '<div class="metric-card"><span>Patienter behandlet</span><strong>' + scenario.eligiblePatients + '</strong>' +
+                    '<small>Estimat: ' + scenario.firstForecast.expectedTreatedPatients + '</small></div>' +
+                '<div class="metric-card"><span>Samlede udgifter, 3 måneder</span><strong>' + formatCurrency(scenario.firstPeriodCost) + '</strong>' +
+                    '<small>Estimat: ' + formatCurrency(scenario.firstForecast.approvedCost) + '</small></div>' +
+                '<div class="metric-card"><span>Dødsfald i perioden</span><strong>' + scenario.firstOutcome.approvedDeaths + '</strong>' +
+                    '<small>Estimat: ' + scenario.firstForecast.approvedDeaths + '</small></div>' +
+              '</div><p class="outcome-note">Udfaldet oversteg estimatet for både udgifter og dødsfald. Dødsfaldene vises neutralt og tilskrives ikke automatisk lægemidlet.</p>'
             : '<div class="outcome-metrics">' +
-                '<div class="metric-card"><span>Sparet på lægemidlet, 3 måneder</span><strong>' + formatCurrency(scenario.firstPeriodCost) + '</strong></div>' +
-                '<div class="metric-card"><span>Dødsfald af ALS i perioden</span><strong>' + scenario.firstOutcome.rejectedDiseaseDeaths + '</strong></div>' +
+                '<div class="metric-card"><span>Sparet på lægemidlet, 3 måneder</span><strong>' + formatCurrency(scenario.firstPeriodCost) + '</strong>' +
+                    '<small>Estimat: ' + formatCurrency(scenario.firstForecast.rejectedSavings) + '</small></div>' +
+                '<div class="metric-card"><span>Dødsfald af ALS i perioden</span><strong>' + scenario.firstOutcome.rejectedDiseaseDeaths + '</strong>' +
+                    '<small>Estimat: ' + scenario.firstForecast.rejectedDeaths + '</small></div>' +
                 '<div class="metric-card"><span>Mulig anvendelse</span><strong>Andre patienter</strong></div>' +
-              '</div><p class="outcome-note">Estimater for det fiktive scenarie. Der drages ikke en direkte årsagssammenhæng mellem afvisningen og dødsfaldene.</p>';
+              '</div><p class="outcome-note">Besparelsen og antallet af dødsfald oversteg estimatet. Dødsfaldene vises neutralt; scenariet fastslår ikke en direkte årsagssammenhæng.</p>';
         return pageHeader("Konsekvenser efter tre måneder", 2, "Gruppens første valg har fået konsekvenser i scenariet.") +
             '<section class="outcome-card ' + (approved ? "approved-outcome" : "rejected-outcome") + '">' +
                 '<p class="card-kicker">JERES LÅSTE VALG: ' + (approved ? "GODKEND" : "AFVIS") + '</p>' +
