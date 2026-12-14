@@ -8,20 +8,10 @@
 </head>
 <body data-page="scenario">
     <main class="card wide-card">
-        <header class="page-header">
-            <div>
-                <p class="eyebrow">MEDICINRÅDET / DILEMMA 01</p>
-                <h1>En svær beslutning</h1>
-            </div>
-            <div class="timer" aria-label="Tid tilbage">
-                <span>TID TILBAGE</span>
-                <strong id="timer">--:--</strong>
-            </div>
-        </header>
-        <p class="group" id="group"></p>
+        <h1>En svær beslutning</h1>
         <section>
             <h2>Jeres opgave</h2>
-            <p>I er udpeget til at udgøre Danmarks medicinråd. I skal beslutte, om et nyt lægemiddel skal godkendes til brug i Danmark. Godkendte lægemidler betales af staten. Diskuter fordele og ulemper ved lægemidlet, og brug slideren til at angive jeres beslutning. Når timeren når nul, vil jeres valg blive registreret, og I vil se konsekvenserne af jeres beslutning.</p>
+            <p>I er udpeget til at udgøre Danmarks medicinråd. I skal beslutte, om et nyt lægemiddel skal godkendes til brug i Danmark. Godkendte lægemidler betales af staten. Diskuter fordele og ulemper ved lægemidlet, og brug slideren til at angive jeres beslutning. Når I er klar, kan I låse jeres valg og se konsekvenserne af jeres beslutning.</p>
         </section>
         <section class="dilemma">
             <p class="eyebrow">DILEMMAET</p>
@@ -32,10 +22,10 @@
             <p class="current-choice" id="choice-label">Ikke godkendt</p>
             <input type="range" id="choice" min="0" max="3" step="1" value="0" disabled aria-describedby="choice-help">
             <div class="range-ends" aria-hidden="true"><span>Ikke godkendt</span><span>Godkendt til alle</span></div>
-            <p class="note" id="choice-help">Træk skyderen til et af de fire trin. Valget låses, når tiden er gået.</p>
+            <p class="note" id="choice-help">Træk skyderen til et af de fire trin. Valget låses, når I går videre.</p>
         </section>
+        <button type="button" id="finish-button" disabled>Se resultatet</button>
         <p class="error" id="error" role="alert"></p>
-        <a class="logout" href="index.html">Skift gruppe</a>
     </main>
     <script src="config.js"></script>
     <script src="app.js"></script>

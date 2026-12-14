@@ -10,15 +10,15 @@
     ];
     var page = document.body.getAttribute("data-page");
     var error = document.getElementById("error");
-    var base = window.KIOSK_API_BASE.replace(/\/$/, "");
-    var demo = window.KIOSK_DEMO === true;
+    var base = window.MEDICINRAADET_API_BASE.replace(/\/$/, "");
+    var demo = window.MEDICINRAADET_DEMO === true;
     var demoCodes = ["1", "2", "3", "4"];
-    var demoPrefix = "kiosk-demo-group-";
+    var demoPrefix = "medicinraadet-demo-group-";
 
     if (demo) {
         var banner = document.createElement("p");
         banner.className = "demo-banner";
-        banner.textContent = "Testtilstand: Valg gemmes kun på denne enhed og deles ikke mellem iPads.";
+        banner.textContent = "Testtilstand: Valg gemmes kun i denne browser og deles ikke mellem enheder.";
         var main = document.getElementsByTagName("main")[0];
         main.insertBefore(banner, main.firstChild);
     }
@@ -33,7 +33,8 @@
                 callback("Ugyldig gruppekode. I testtilstand kan I bruge 1, 2, 3 eller 4.");
                 return;
             }
-            if (path === "/api/choice" && (data.choice % 1 !== 0 || data.choice < 0 || data.choice > 3)) {
+            if ((path === "/api/choice" || path === "/api/finish") &&
+                    (typeof data.choice !== "number" || data.choice % 1 !== 0 || data.choice < 0 || data.choice > 3)) {
                 callback("Valget skal være et trin fra 0 til 3.");
                 return;
             }
@@ -41,7 +42,7 @@
             try {
                 stored = localStorage.getItem(demoPrefix + data.code);
             } catch (e) {
-                callback("Testgruppens data kunne ikke læses. Kontroller Safaris lagringsindstillinger.");
+                callback("Testgruppens data kunne ikke læses. Kontroller browserens lagringsindstillinger.");
                 return;
             }
             var group = null;
@@ -52,7 +53,7 @@
                     callback("Testgruppens data er ugyldige. Nulstil gruppen på login-siden.");
                     return;
                 }
-                if (!group || typeof group.deadline !== "number" || typeof group.choice !== "number" ||
+                if (!group || typeof group.choice !== "number" ||
                         group.choice % 1 !== 0 || group.choice < 0 || group.choice > 3 ||
                         typeof group.locked !== "boolean") {
                     callback("Testgruppens data er ugyldige. Nulstil gruppen på login-siden.");
@@ -60,24 +61,25 @@
                 }
             }
             if (!group && path === "/api/login") {
-                group = { deadline: Date.now() + 180000, choice: 0, locked: false };
+                group = { choice: 0, locked: false };
             }
             if (!group) {
                 callback("Testgruppens fremskridt findes ikke længere. Log ind igen for at starte forfra.");
                 return;
             }
-            var remainingMs = group.locked ? 0 : Math.max(0, group.deadline - Date.now());
-            group.locked = remainingMs === 0;
-            if (path === "/api/choice" && !group.locked) {
+            if ((path === "/api/choice" || path === "/api/finish") && !group.locked) {
                 group.choice = data.choice;
+                if (path === "/api/finish") {
+                    group.locked = true;
+                }
             }
             try {
                 localStorage.setItem(demoPrefix + data.code, JSON.stringify(group));
             } catch (e) {
-                callback("Testgruppens data kunne ikke gemmes. Kontroller Safaris lagringsindstillinger.");
+                callback("Testgruppens data kunne ikke gemmes. Kontroller browserens lagringsindstillinger.");
                 return;
             }
-            callback(null, { choice: group.choice, remainingMs: remainingMs, locked: group.locked });
+            callback(null, { choice: group.choice, locked: group.locked });
         }, 0);
     }
 
@@ -112,19 +114,19 @@
 
     function saveCode(code) {
         try {
-            sessionStorage.setItem("kiosk-group", code);
+            sessionStorage.setItem("medicinraadet-group", code);
             return true;
         } catch (e) {
-            showError("Gruppen kunne ikke gemmes i browseren. Kontroller Safaris lagringsindstillinger.");
+            showError("Gruppen kunne ikke gemmes i browseren. Kontroller browserens lagringsindstillinger.");
             return false;
         }
     }
 
     function readCode() {
         try {
-            return sessionStorage.getItem("kiosk-group");
+            return sessionStorage.getItem("medicinraadet-group");
         } catch (e) {
-            showError("Gruppen kunne ikke læses i browseren. Kontroller Safaris lagringsindstillinger.");
+            showError("Gruppen kunne ikke læses i browseren. Kontroller browserens lagringsindstillinger.");
             return null;
         }
     }
@@ -148,7 +150,7 @@
                 try {
                     localStorage.removeItem(demoPrefix + code);
                 } catch (e) {
-                    showError("Testgruppen kunne ikke nulstilles. Kontroller Safaris lagringsindstillinger.");
+                    showError("Testgruppen kunne ikke nulstilles. Kontroller browserens lagringsindstillinger.");
                     return;
                 }
                 message.textContent = "Testgruppe " + code + " er nulstillet på denne enhed.";
@@ -179,12 +181,12 @@
         }
         return;
     }
-    document.getElementById("group").textContent = "Gruppe " + code;
-
     var slider = document.getElementById("choice");
+    var finishButton = document.getElementById("finish-button");
     var pending = null;
     var busy = false;
-    var deadline = null;
+    var finishing = false;
+    var finishChoice = null;
 
     function render(state) {
         if (state.locked) {
@@ -200,26 +202,11 @@
             window.location.replace("subside.html");
             return;
         }
-        deadline = Date.now() + state.remainingMs;
-        slider.disabled = false;
-        if (pending === null) {
+        slider.disabled = finishing;
+        finishButton.disabled = finishing;
+        if (pending === null && !finishing) {
             slider.value = state.choice;
             document.getElementById("choice-label").textContent = labels[state.choice];
-        }
-        updateTimer();
-    }
-
-    function updateTimer() {
-        if (page !== "scenario" || deadline === null) {
-            return;
-        }
-        var seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-        var minutes = Math.floor(seconds / 60);
-        var remainder = seconds % 60;
-        document.getElementById("timer").textContent = (minutes < 10 ? "0" : "") + minutes + ":" + (remainder < 10 ? "0" : "") + remainder;
-        if (seconds === 0) {
-            slider.disabled = true;
-            sync();
         }
     }
 
@@ -227,21 +214,31 @@
         if (busy) {
             return;
         }
-        var sent = pending;
+        var finishingRequest = finishing;
+        var sent = finishingRequest ? finishChoice : pending;
         pending = null;
         busy = true;
-        request(sent === null ? "/api/state" : "/api/choice", sent === null ? { code: code } : { code: code, choice: sent }, function (err, state) {
+        var path = finishingRequest ? "/api/finish" : sent === null ? "/api/state" : "/api/choice";
+        request(path, sent === null ? { code: code } : { code: code, choice: sent }, function (err, state) {
             busy = false;
             if (err) {
-                if (sent !== null && pending === null) {
+                if (finishingRequest) {
+                    finishing = false;
+                    pending = finishChoice;
+                    slider.disabled = false;
+                    finishButton.disabled = false;
+                } else if (sent !== null && pending === null) {
                     pending = sent;
                 }
                 showError(err + " Det senest viste valg er muligvis ikke gemt.");
+                if (finishing && !finishingRequest) {
+                    sync();
+                }
                 return;
             }
             showError("");
             render(state);
-            if (pending !== null && !state.locked) {
+            if ((finishing || pending !== null) && !state.locked && !finishingRequest) {
                 sync();
             }
         });
@@ -258,8 +255,15 @@
             document.getElementById("choice-label").textContent = labels[pending];
             sync();
         });
+        finishButton.addEventListener("click", function () {
+            finishChoice = Number(slider.value);
+            finishing = true;
+            slider.disabled = true;
+            finishButton.disabled = true;
+            showError("");
+            sync();
+        });
     }
     sync();
-    window.setInterval(updateTimer, 250);
     window.setInterval(sync, 3000);
 }());

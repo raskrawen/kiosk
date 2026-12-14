@@ -4,7 +4,6 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const duration = 3 * 60 * 1000;
 const staticFiles = {
     "/": ["index.html", "text/html; charset=utf-8"],
     "/index.html": ["index.html", "text/html; charset=utf-8"],
@@ -19,7 +18,6 @@ function createServer(options) {
     const settings = options || {};
     const codes = settings.codes || ["1", "2", "3", "4"];
     const frontendOrigin = settings.frontendOrigin || "";
-    const now = settings.now || Date.now;
     const groups = new Map();
 
     function send(res, status, data) {
@@ -52,7 +50,7 @@ function createServer(options) {
             });
             return;
         }
-        if (req.method !== "POST" || !["/api/login", "/api/state", "/api/choice"].includes(req.url)) {
+        if (req.method !== "POST" || !["/api/login", "/api/state", "/api/choice", "/api/finish"].includes(req.url)) {
             send(res, 404, { error: "Adressen findes ikke." });
             return;
         }
@@ -83,26 +81,28 @@ function createServer(options) {
                 send(res, 401, { error: "Ugyldig gruppekode." });
                 return;
             }
-            if (req.url === "/api/choice" && (!Number.isInteger(data.choice) || data.choice < 0 || data.choice > 3)) {
+            if ((req.url === "/api/choice" || req.url === "/api/finish") &&
+                    (!Number.isInteger(data.choice) || data.choice < 0 || data.choice > 3)) {
                 send(res, 400, { error: "Valget skal være et trin fra 0 til 3." });
                 return;
             }
 
             let group = groups.get(data.code);
             if (!group && req.url === "/api/login") {
-                group = { deadline: now() + duration, choice: 0 };
+                group = { choice: 0, locked: false };
                 groups.set(data.code, group);
             }
             if (!group) {
                 send(res, 404, { error: "Gruppens fremskridt findes ikke længere. Log ind igen for at starte forfra." });
                 return;
             }
-            const remainingMs = Math.max(0, group.deadline - now());
-            const locked = remainingMs === 0;
-            if (req.url === "/api/choice" && !locked) {
+            if ((req.url === "/api/choice" || req.url === "/api/finish") && !group.locked) {
                 group.choice = data.choice;
+                if (req.url === "/api/finish") {
+                    group.locked = true;
+                }
             }
-            send(res, 200, { choice: group.choice, remainingMs: remainingMs, locked: locked });
+            send(res, 200, { choice: group.choice, locked: group.locked });
         });
         req.on("error", err => {
             console.error("Could not read request:", err);

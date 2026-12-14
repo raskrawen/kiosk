@@ -39,12 +39,6 @@ button:disabled { opacity: .6; }
 .demo-reset { width: auto; margin-top: 6px; padding: 10px 12px; background: #edf6f3; color: #17695e; font-size: 14px; }
 .note { font-size: 14px; color: #647d79; }
 .error { color: #a52c2c; font-weight: bold; }
-.page-header { display: table; width: 100%; }
-.page-header > div { display: table-cell; vertical-align: top; }
-.timer { text-align: right; white-space: nowrap; padding-left: 15px; }
-.timer span { display: block; color: #64817b; font-size: 11px; font-weight: bold; letter-spacing: 1px; }
-.timer strong { color: #17695e; font-size: 32px; }
-.group { color: #64817b; font-size: 14px; }
 section { margin-top: 28px; }
 .dilemma { padding: 22px; background: #edf6f3; border-left: 4px solid #66a89a; border-radius: 4px; }
 .choice-label { font-size: 21px; }
@@ -53,10 +47,8 @@ input[type="range"] { display: block; width: 100%; height: 38px; margin: 15px 0 
 .range-ends { display: table; width: 100%; color: #64817b; font-size: 13px; }
 .range-ends span { display: table-cell; }
 .range-ends span:last-child { text-align: right; }
-.logout { display: inline-block; margin-top: 20px; color: #17695e; }
 @media (max-width: 600px) {
     body { padding: 16px 10px; }
     .card { padding: 25px 20px; }
     h1 { font-size: 28px; }
-    .timer strong { font-size: 26px; }
 }
